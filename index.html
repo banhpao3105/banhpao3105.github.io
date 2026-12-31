@@ -1,1 +1,108 @@
-<h1>Hello World</h1>
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phim Drive</title>
+<meta name="theme-color" content="#0b0e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="icon-192.png" alt=""><div><strong>Phim Drive</strong><span id="libMeta">Thư mục Pikpak trên Google Drive</span></div></div>
+  <div class="topActions">
+    <button id="refreshBtn" class="iconBtn" title="Tải lại thư viện" hidden>↻</button>
+    <button id="settingsBtn" class="iconBtn" title="Cài đặt">⚙</button>
+    <button id="authBtn" class="primaryBtn">Đăng nhập Google</button>
+  </div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <section id="setupCard" class="card" hidden>
+    <h2>Cần Client ID một lần</h2>
+    <p>Web này stream thẳng từ Google Drive về điện thoại nên cần OAuth Client ID loại <b>Web application</b> của riêng bạn. Làm theo file <b>HUONG-DAN-CAI-DAT.md</b> trong gói tải về, rồi dán Client ID vào đây.</p>
+    <div class="row">
+      <input id="clientIdInput" type="text" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+      <button id="saveClientIdBtn" class="primaryBtn">Lưu</button>
+    </div>
+    <p class="muted">Client ID không phải mật khẩu. Quyền xin chỉ là <b>đọc</b> Drive (drive.readonly), token chỉ nằm trên điện thoại của bạn.</p>
+  </section>
+
+  <section id="library" hidden>
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="Tìm phim…" autocomplete="off">
+      <select id="sortSelect" title="Sắp xếp">
+        <option value="modified">Mới nhất</option>
+        <option value="name">Tên A–Z</option>
+        <option value="size">Dung lượng</option>
+      </select>
+    </div>
+    <div class="chips" id="filterChips">
+      <button data-filter="all" class="chip active">Tất cả</button>
+      <button data-filter="continue" class="chip">Đang xem dở</button>
+      <button data-filter="mp4" class="chip">MP4</button>
+      <button data-filter="mkv" class="chip">MKV</button>
+    </div>
+    <div id="grid" class="grid"></div>
+    <p id="emptyMsg" class="muted center" hidden>Không có phim nào khớp.</p>
+  </section>
+
+  <section id="welcome" class="card">
+    <h2>Xem phim thẳng từ Google Drive</h2>
+    <p>Đăng nhập bằng tài khoản Drive chứa thư mục <b>Pikpak</b>. Video đi thẳng từ Google về điện thoại, tua bằng Range, nhớ vị trí đang xem, tự nạp phụ đề rời cùng tên.</p>
+    <p class="muted">Không qua máy chủ trung gian, không ăn quota PikPak, PC tắt vẫn xem được.</p>
+  </section>
+</main>
+
+<div id="playerOverlay" class="playerOverlay" hidden>
+  <div class="playerHead">
+    <button id="backBtn" class="iconBtn" title="Quay lại">←</button>
+    <div class="playerTitle"><strong id="nowTitle"></strong><span id="nowMeta"></span></div>
+    <span id="bufferInfo" class="bufferInfo"></span>
+  </div>
+  <video id="video" controls playsinline preload="auto"></video>
+  <div class="playerTools">
+    <div class="speedGroup" id="speedGroup">
+      <button data-speed="0.75">0.75×</button>
+      <button data-speed="1" class="active">1×</button>
+      <button data-speed="1.25">1.25×</button>
+      <button data-speed="1.5">1.5×</button>
+      <button data-speed="2">2×</button>
+    </div>
+    <button id="restartBtn" class="toolBtn">Xem từ đầu</button>
+    <button id="subBtn" class="toolBtn" hidden>Phụ đề: bật</button>
+    <button id="pipBtn" class="toolBtn">PiP</button>
+    <button id="fsBtn" class="toolBtn">Toàn màn hình</button>
+  </div>
+  <p id="playerMsg" class="playerMsg" hidden></p>
+</div>
+
+<dialog id="settingsDialog">
+  <h3>Cài đặt</h3>
+  <label>OAuth Client ID
+    <input id="settingsClientId" type="text" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+  </label>
+  <label>Tên thư mục gốc trên Drive
+    <input id="settingsRootFolder" type="text" autocomplete="off">
+  </label>
+  <div class="row end">
+    <button id="signOutBtn" class="dangerBtn">Đăng xuất</button>
+    <button id="closeSettingsBtn">Đóng</button>
+    <button id="saveSettingsBtn" class="primaryBtn">Lưu</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
