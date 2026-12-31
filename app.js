@@ -238,6 +238,7 @@ async function play(video) {
   el.querySelectorAll("track").forEach((t) => t.remove());
   subTrackEl = null;
   $("subBtn").hidden = true;
+  await idbSet("token", savedToken());
   el.src = "stream/" + encodeURIComponent(video.id);
   el.playbackRate = Number(document.querySelector("#speedGroup .active")?.dataset.speed || 1);
   el.play().catch(() => {});
@@ -299,13 +300,31 @@ $("video").addEventListener("timeupdate", () => {
 });
 $("video").addEventListener("pause", savePosition);
 $("video").addEventListener("ended", savePosition);
-$("video").addEventListener("error", () => {
+$("video").addEventListener("error", async () => {
   if (!nowPlaying) return;
   const msg = $("playerMsg");
+  const code = $("video").error?.code || "?";
   msg.hidden = false;
-  msg.textContent = tokenValid()
-    ? "Không phát được file này trong trình duyệt (thường do codec như HEVC/DTS trong mkv). Thử file mp4, hoặc mở file này bằng VLC/PotPlayer trên PC."
-    : "Phiên đăng nhập đã hết hạn. Bấm Đăng nhập lại ở trên, phim sẽ tiếp tục đúng vị trí.";
+  if (!tokenValid()) {
+    msg.textContent = "Phiên đăng nhập đã hết hạn. Bấm Đăng nhập lại ở trên, phim sẽ tiếp tục đúng vị trí.";
+    return;
+  }
+  msg.textContent = "Không phát được, đang kiểm tra luồng stream…";
+  // Phân biệt lỗi codec với lỗi stream: xin thử 64 KiB đầu file qua
+  // chính đường stream của trình phát.
+  let probe = "không rõ";
+  try {
+    const resp = await fetch("stream/" + encodeURIComponent(nowPlaying.id), {
+      headers: { Range: "bytes=0-65535" },
+    });
+    probe = "HTTP " + resp.status;
+    resp.body?.cancel();
+    if (resp.status === 206 || resp.status === 200) {
+      msg.textContent = `Stream tốt (${probe}) nhưng trình duyệt không giải mã được file .${extOf(nowPlaying.name)} này (mã lỗi ${code}), thường do codec HEVC/DTS trong mkv. Thử một file mp4 để đối chứng, hoặc mở file này bằng VLC/PotPlayer.`;
+      return;
+    }
+  } catch (e) { probe = "lỗi mạng/CORS: " + e.message; }
+  msg.textContent = `Không phát được và luồng stream cũng lỗi (${probe}, mã lỗi trình phát ${code}). Đăng nhập lại rồi thử lại; nếu vẫn vậy gửi tôi dòng này.`;
 });
 setInterval(() => {
   const el = $("video");

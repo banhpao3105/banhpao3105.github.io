@@ -2,7 +2,7 @@
 // Trình duyệt xin "stream/<fileId>" kèm Range khi tua; ở đây ta chuyển
 // thành yêu cầu tới Google Drive API kèm Authorization và trả nguyên
 // đoạn 206 về cho thẻ <video>. Video đi thẳng Google -> điện thoại.
-const CACHE = "phim-drive-v1";
+const CACHE = "phim-drive-v2";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "config.js",
   "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
@@ -39,10 +39,15 @@ async function handleStream(request, fileId) {
   const headers = { Authorization: "Bearer " + saved.token };
   const range = request.headers.get("range");
   if (range) headers.Range = range;
-  const resp = await fetch(
-    "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media",
-    { headers, redirect: "follow" }
-  );
+  let resp;
+  try {
+    resp = await fetch(
+      "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media",
+      { headers, redirect: "follow" }
+    );
+  } catch (e) {
+    return new Response("Không nối được tới Google Drive: " + e.message, { status: 502 });
+  }
   const out = new Headers();
   for (const h of ["content-type", "content-length", "content-range"]) {
     const v = resp.headers.get(h);
